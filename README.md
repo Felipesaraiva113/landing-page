@@ -9,7 +9,7 @@
 
 ## Descrição
 
-Landing page de captação de leads para o curso fictício **Formação Python: Primeiros Passos**, voltado a iniciantes absolutos em programação. A página apresenta a proposta do curso (hero), benefícios, depoimentos e chamada final para cadastro, com formulário de nome + e-mail validado e estados de envio.
+Landing page de captação de leads para o curso fictício **Python: Primeiros Passos**, voltado a iniciantes absolutos em programação. A página apresenta a proposta do curso (hero), benefícios, depoimentos e chamada final para cadastro, com formulário de nome + e-mail validado e estados de envio.
 
 **Construído com:** React 19 + Vite 8 (JavaScript/JSX), Tailwind CSS v4, Oxlint e npm.
 
