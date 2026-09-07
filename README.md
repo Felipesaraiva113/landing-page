@@ -1,16 +1,96 @@
-# React + Vite
+# Formação Python: Primeiros Passos
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+![React](https://img.shields.io/badge/React-19-61DAFB.svg)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF.svg)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8.svg)
+![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
-Currently, two official plugins are available:
+## Descrição
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Landing page de captação de leads para o curso fictício **Formação Python: Primeiros Passos**, voltado a iniciantes absolutos em programação. A página apresenta a proposta do curso (hero), benefícios, depoimentos e chamada final para cadastro, com formulário de nome + e-mail validado e estados de envio.
 
-## React Compiler
+**Construído com:** React 19 + Vite 8 (JavaScript/JSX), Tailwind CSS v4, Oxlint e npm.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Por que foi criado:** projeto experimental de desenvolvimento assistido por agente de IA, com premissa realista — estrutura componentizada, dados separados da apresentação e formulário com máquina de estados, pronta para evoluir para backend, banco de dados e deploy automatizado (GitHub Pages via GitHub Actions). Site no ar: `https://felipesaraiva113-tva.github.io/landing-page/`
 
-## Expanding the Oxlint configuration
+## Instalação
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### Pré-requisitos
+
+- **Git** (qualquer versão recente)
+- **Node.js 20.19+ ou 22.12+** (exigência do Vite 8) — confira com `node --version`
+- **npm 10+** (acompanha o Node) — confira com `npm --version`
+
+### Passos
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/felipesaraiva113-tva/landing-page.git
+
+# 2. Entre na pasta do projeto
+cd landing-page
+
+# 3. Instale as dependências
+npm install
+```
+
+## Uso
+
+```bash
+# Servidor de desenvolvimento (com hot-reload)
+npm run dev
+
+# Build de produção (gera a pasta dist/)
+npm run build
+
+# Verificação de lint
+npm run lint
+
+# Pré-visualizar o build de produção localmente
+npm run preview
+```
+
+Após `npm run dev`, acesse `http://localhost:5173` no navegador. Cada push na branch `main` dispara o deploy automático para o GitHub Pages pelo workflow em `.github/workflows/deploy.yml`.
+
+## Licença
+
+Este projeto é distribuído sob a **licença MIT** — veja o arquivo [LICENSE](./LICENSE) para detalhes. Em resumo: uso comercial, educacional e modificação são permitidos, desde que o aviso de copyright seja mantido.
+
+## Contribuição
+
+### Fluxo de trabalho (GitHub Flow)
+
+1. Atualize a `main`: `git checkout main && git pull`
+2. Crie uma branch a partir da `main` com prefixo por tipo:
+   - `feature/nome-da-funcionalidade` — funcionalidade nova
+   - `fix/descricao-do-ajuste` — correção de bug
+   - `docs/o-que-mudou` — documentação
+3. Commite em passos pequenos e abra um **Pull Request para a `main`**.
+4. Antes de abrir o PR, garanta verde: `npm run build && npm run lint`.
+5. Sem merge direto na `main` — toda mudança entra via PR revisado.
+
+### Padrão de commits (Conventional Commits)
+
+```
+feat: adiciona validação de e-mail no formulário
+fix: corrige centralização do logo no mobile
+docs: atualiza instruções de instalação
+style: ajusta opacidade do overlay dourado
+refactor: extrai validação para o hook useLeadForm
+```
+
+### Conduta
+
+- Seja respeitoso nas revisões: critique código, nunca pessoas.
+- PRs pequenos e focados têm revisão mais rápida que PRs gigantes.
+- Descreva o **porquê** da mudança, não só o **o quê**.
+
+## Owner
+
+| Papel | Responsável | Contato |
+|---|---|---|
+| Owner / mantenedor | [felipesaraiva113-tva](https://github.com/felipesaraiva113-tva) | via [Issues](https://github.com/felipesaraiva113-tva/landing-page/issues) do repositório |
+
+Dúvidas, bugs e sugestões: abra uma Issue. Contribuições externas são bem-vindas via Pull Request seguindo o fluxo acima.
