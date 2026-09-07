@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #060F22;
+  --color-navy-900: #0A1A33;
+  --color-navy-800: #10294E;
+  --color-navy-700: #1A3A68;
+
+  --color-gold-300: #F6D87A;
+  --color-gold-400: #E8B84A;
+  --color-gold-500: #C9A227;
+  --color-gold-600: #A8861B;
+
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-navy-950 text-white font-sans antialiased;
+}
