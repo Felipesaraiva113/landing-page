@@ -17,14 +17,14 @@ No test suite exists.
 
 - `index.html` → entry, loads `src/main.jsx`, `lang="pt-BR"`, title "Formação Python: Primeiros Passos"
 - `src/main.jsx` → renders `<App />` inside `<StrictMode>`, imports `index.css`
-- `src/App.jsx` → composição: Header + <main> sections + Footer (Hero, Features, Testimonials, FinalCTA)
+- `src/App.jsx` → composição: Header + <main> sections + Footer (Hero, Highlights, Features, HowItWorks, Testimonials, Faq, FinalCTA)
 - `src/index.css` → `@import "tailwindcss"`, `@theme` (navy/gold palette, Sora/Inter fonts), `body { @apply bg-navy-950 text-white }`
 - `src/lib/utils.js` → small `cn()` helper for className joining
-- `src/data/` → `content.js`, `features.js`, `testimonials.js`
+- `src/data/` → `content.js` (inclui bloco `hero`), `features.js`, `testimonials.js` (campo opcional `photo`), `highlights.js`, `how-it-works.js`, `faq.js`
 - `src/hooks/` → `useLeadForm.js` (status idle→submitting→success com reset temporizado), `useSmoothScroll.js`
 - `src/components/ui/` → `Button.jsx`, `SectionHeading.jsx`, `Logo.jsx`, `StarRating.jsx`
-- `src/components/forms/` → `LeadForm.jsx` (sem props — ignora `variant`; usa useLeadForm)
-- `src/components/sections/` → `Hero.jsx`, `Features.jsx`, `Testimonials.jsx`, `FinalCTA.jsx` (fundo em 3 camadas: imagem + overlay ouro + conteúdo)
+- `src/components/forms/` → `LeadForm.jsx` (props opcionais `submitLabel`/`nameLabel`/`emailLabel` com defaults; usa useLeadForm)
+- `src/components/sections/` → `Hero.jsx`, `Highlights.jsx` (faixa sem heading), `Features.jsx`, `HowItWorks.jsx`, `Testimonials.jsx`, `Faq.jsx` (sanfona com `useState` local), `FinalCTA.jsx` (fundo em 3 camadas: imagem + overlay ouro + conteúdo)
 - `src/components/layout/` → `Header.jsx` (`justify-center md:justify-between`, CTA "Quero começar" → #checkout), `Footer.jsx` (3 colunas, CNPJ/e-mail/Termos/Privacidade, sociais)
 - `public/` → só contém `1358310.png` (fundo do FinalCTA); `favicon.svg`/`icons.svg` não existem — `/favicon.svg` referenciado no `index.html` retorna 404
 

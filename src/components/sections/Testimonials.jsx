@@ -20,7 +20,17 @@ export const Testimonials = () => {
             <p className="mt-3 text-slate-300 text-sm">{t.texto}</p>
             <div className="mt-4 flex items-center justify-between">
               <span className="text-slate-300">{t.nome} {t.cargo}</span>
-              <span className="text-slate-400 text-xs">{t.initials}</span>
+              {t.photo ? (
+                <img
+                  src={t.photo}
+                  alt={`Foto de ${t.nome}`}
+                  width="32"
+                  height="32"
+                  className="h-8 w-8 rounded-full object-cover"
+                />
+              ) : (
+                <span className="text-slate-400 text-xs">{t.initials}</span>
+              )}
             </div>
           </div>
         ))}

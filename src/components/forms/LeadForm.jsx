@@ -1,13 +1,13 @@
 import { useLeadForm } from '@/hooks/useLeadForm'
 
 
-export const LeadForm = () => {
+export const LeadForm = ({ submitLabel = "Enviar", nameLabel = "Nome", emailLabel = "E-mail" }) => {
   const { fields, errors, status, handleSubmit, validate, setFields } = useLeadForm()
 
  return (
    <form onSubmit={handleSubmit} className="space-y-4" style={{marginTop: '10px'}}>
      <div>
-       <label className="block text-navy-400 text-sm mb-1">Nome</label>
+        <label className="block text-navy-400 text-sm mb-1">{nameLabel}</label>
        <input
          value={fields.nome}
           onChange={(e) => {
@@ -25,7 +25,7 @@ export const LeadForm = () => {
 
 
      <div>
-       <label className="block text-navy-400 text-sm mb-1">E-mail</label>
+        <label className="block text-navy-400 text-sm mb-1">{emailLabel}</label>
        <input
          value={fields.email}
           onChange={(e) => {
@@ -44,7 +44,7 @@ export const LeadForm = () => {
 
 
       <button type="submit" disabled={status === "submitting"} className={`cursor-pointer  rounded-md py-2 font-medium transition-colors disabled:opacity-50 hover:border-gold-300 hover:text-gold-300 active:border-cyan-500 active:text-cyan-500${status === "success" ? " text-green-400 hover:text-green-400 active:text-green-300" : " text-white"}`} >
-        {status === "submitting" ? "Enviando..." : status === "success" ? "Enviado com sucesso!" : "Enviar"}
+        {status === "submitting" ? "Enviando..." : status === "success" ? "Enviado com sucesso!" : submitLabel}
       </button>
    </form>
  )

@@ -6,4 +6,10 @@ export const content = {
     cnpj: "00.000.000/0001-00",
     email: "suporte@formacaopython.com.br",
   },
+  hero: {
+    title: "Aprenda Python do Zero no Curso Online e Gratuito",
+    subtitle: "Estude de onde estiver, no seu ritmo, com a metodologia prática da Formação Python.",
+    bullets: "Aulas ao vivo e gravadas • 100% online",
+    securityNote: "Seus dados estão seguros",
+  },
 }
