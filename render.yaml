@@ -1,0 +1,80 @@
+previews:
+  generation: off
+
+services:
+  - type: keyvalue
+    name: formacao-python-kv
+    region: ohio # ajuste para a mesma região do Neon
+    plan: free
+    ipAllowList: [] # somente conexões internas do Render
+
+  - type: web
+    name: formacao-python-api
+    runtime: docker
+    region: ohio # ajuste para a mesma região do Neon
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # colar a connection string pooled do Neon no dashboard
+      - key: AUTO_CREATE_TABLES
+        value: "false"
+      - key: CORS_ORIGINS
+        value: https://formacao-python-web.onrender.com
+      - key: ALLOWED_HOSTS
+        value: formacao-python-api.onrender.com,formacao-python-api,*.onrender.com,localhost,127.0.0.1
+      - key: RATE_LIMIT_STORAGE_URL
+        fromService:
+          type: keyvalue
+          name: formacao-python-kv
+          property: connectionString
+      - key: RATE_LIMIT_FAIL_OPEN
+        value: "false"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: EMAIL_HASH_PEPPER
+        generateValue: true
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: DB_POOL_RECYCLE
+        value: "300"
+
+  - type: web
+    name: formacao-python-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - src/**
+        - public/**
+        - index.html
+        - package.json
+        - package-lock.json
+        - vite.config.js
+    envVars:
+      - key: VITE_API_URL
+        value: https://formacao-python-api.onrender.com
+      - key: VITE_API_TIMEOUT_MS
+        value: "45000"
+      - key: NODE_VERSION
+        value: "22"
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
 const API_BASE = import.meta.env.VITE_API_URL ?? ''
-const REQUEST_TIMEOUT_MS = 10000
+const configuredTimeout = Number(import.meta.env.VITE_API_TIMEOUT_MS)
+const REQUEST_TIMEOUT_MS =
+  Number.isFinite(configuredTimeout) && configuredTimeout > 0 ? configuredTimeout : 45000
 
 const nameError = (value) =>
   value.trim().length < 2 ? 'Nome deve ter pelo menos 2 caracteres' : ''

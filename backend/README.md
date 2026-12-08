@@ -5,8 +5,8 @@ API de cadastro de alunos com FastAPI, SQLAlchemy assíncrono e PostgreSQL/SQLit
 ## Requisitos
 
 - Python 3.12+ (o projeto foi implementado e testado com 3.14)
-- PostgreSQL em produção; SQLite no desenvolvimento
-- Redis para rate limit distribuído em produção
+- PostgreSQL em produção (Neon); SQLite no desenvolvimento
+- Redis compatível para rate limit distribuído em produção (Render Key Value)
 
 ## Instalação
 
@@ -76,7 +76,7 @@ Respostas:
 - Headers de segurança e `X-Request-ID`; logs sem nome/e-mail.
 - Container non-root, dependências fixadas e `pip-audit` disponível.
 
-**Importante:** o `POST /api/students` é público por definição. Em produção, coloque a API atrás de um proxy reverso/WAF, publique apenas essa rota e mantenha a porta do Uvicorn e o PostgreSQL em rede privada. O Uvicorn só confia em `X-Forwarded-For` vindo dos IPs definidos em `FORWARDED_ALLOW_IPS` (padrão `127.0.0.1`). Há exemplos de borda em [`deploy/`](./deploy/README.md).
+**Importante:** o `POST /api/students` é público por definição. Em produção, publique apenas essa rota e mantenha o PostgreSQL em rede privada. O Uvicorn só confia em `X-Forwarded-For` vindo dos IPs definidos em `FORWARDED_ALLOW_IPS` (padrão `127.0.0.1`; no Render, ajuste conforme o proxy da plataforma). Há exemplos de borda em [`deploy/`](./deploy/README.md).
 
 ### Fail-open
 
@@ -98,6 +98,35 @@ pip-audit
 ```
 
 Os testes cobrem cadastro, duplicidade, validação, concorrência, SQL injection, headers, `Content-Type`, corpo grande, métodos não permitidos e docs desativadas em produção.
+
+## Deploy no Render + Neon
+
+O deploy de produção está definido no [`render.yaml`](../render.yaml) da raiz:
+
+- **API:** Render Web Service Docker, plano free, health check `/health`.
+- **Banco:** Neon PostgreSQL via `DATABASE_URL` pooled com `sslmode=require`.
+- **Rate limit:** Render Key Value (Redis) referenciado por `fromService`.
+- **Migrações:** o container executa `alembic upgrade head` antes do Uvicorn. O plano free do Render não oferece `preDeployCommand`, por isso a migration roda no start; é idempotente e adequada a uma instância. Ao escalar para múltiplas instâncias, mover para um `preDeployCommand` pago.
+- **Cold start:** o Render free hiberna; o frontend usa timeout de 45s e recomenda-se monitorar `/health` a cada 5 minutos.
+
+Variáveis obrigatórias no serviço da API:
+
+```env
+ENV=production
+DATABASE_URL=postgresql+psycopg://usuario:senha@host-pooler.regiao.aws.neon.tech/landing_page?sslmode=require
+AUTO_CREATE_TABLES=false
+CORS_ORIGINS=https://formacao-python-web.onrender.com
+ALLOWED_HOSTS=formacao-python-api.onrender.com,formacao-python-api,*.onrender.com,localhost,127.0.0.1
+RATE_LIMIT_STORAGE_URL=<connection string da Key Value>
+RATE_LIMIT_FAIL_OPEN=false
+FORWARDED_ALLOW_IPS=*
+EMAIL_HASH_PEPPER=<valor forte com 32+ caracteres>
+DB_POOL_SIZE=5
+DB_MAX_OVERFLOW=5
+DB_POOL_RECYCLE=300
+```
+
+Ajuste nomes/URLs caso os serviços no Render recebam nomes diferentes. O `DATABASE_URL` não fica no repositório (`sync: false` no Blueprint) e deve ser colado no dashboard.
 
 ## Docker
 

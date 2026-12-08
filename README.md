@@ -11,9 +11,9 @@
 
 Landing page de captação de leads para o curso fictício **Python: Primeiros Passos**, voltado a iniciantes absolutos em programação. A página apresenta a proposta do curso (hero), benefícios, depoimentos e chamada final para cadastro, com formulário de nome + e-mail validado e estados de envio.
 
-**Construído com:** React 19 + Vite 8 (JavaScript/JSX), Tailwind CSS v4, Oxlint e npm.
+**Construído com:** React 19 + Vite 8 (JavaScript/JSX), Tailwind CSS v4, Oxlint, FastAPI, SQLAlchemy Async e PostgreSQL/SQLite.
 
-**Por que foi criado:** projeto experimental de desenvolvimento assistido por agente de IA, com premissa realista — estrutura componentizada, dados separados da apresentação e formulário com máquina de estados, pronta para evoluir para backend, banco de dados e deploy automatizado (GitHub Pages via GitHub Actions). Site no ar: `https://felipesaraiva113-tva.github.io/landing-page/`
+**Por que foi criado:** projeto experimental de desenvolvimento assistido por agente de IA, com premissa realista — estrutura componentizada, dados separados da apresentação, formulário com máquina de estados e API de cadastro. O deploy usa Render para frontend/backend e Neon para PostgreSQL.
 
 ## Instalação
 
@@ -52,7 +52,7 @@ npm run lint
 npm run preview
 ```
 
-Após `npm run dev`, acesse `http://localhost:5173` no navegador. Cada push na branch `main` dispara o deploy automático para o GitHub Pages pelo workflow em `.github/workflows/deploy.yml`.
+Após `npm run dev`, acesse `http://localhost:5173/` no navegador. O CI em `.github/workflows/ci.yml` roda build/lint do frontend e testes do backend; o deploy é feito pelo Render a partir do `render.yaml`.
 
 ## Backend
 
@@ -68,9 +68,30 @@ alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-O frontend usa o proxy do Vite (`/api` → `http://127.0.0.1:8000`) em desenvolvimento. Em produção, defina `VITE_API_URL` com a origem do backend (secret no GitHub Actions) e inclua a origem do Pages em `CORS_ORIGINS`.
+O frontend usa o proxy do Vite (`/api` → `http://127.0.0.1:8000`) em desenvolvimento. Em produção, `VITE_API_URL` aponta para a API no Render e `CORS_ORIGINS` precisa conter a origem do frontend.
 
 Segurança, endpoint e testes estão documentados em [`backend/README.md`](./backend/README.md).
+
+## Deploy (Render + Neon)
+
+- **Frontend:** Render Static Site, build `npm ci && npm run build`, publish `./dist`.
+- **Backend:** Render Web Service com Docker, health check em `/health`.
+- **Banco:** Neon PostgreSQL, conexão pooled com `sslmode=require`.
+- **Rate limit:** Render Key Value (Redis) referenciado pelo Blueprint.
+- **Infraestrutura:** [`render.yaml`](./render.yaml) versionado na raiz.
+
+Passos:
+
+1. Crie o banco no Neon e copie a connection string pooled.
+2. No Render, aplique o Blueprint `render.yaml`.
+3. Informe `DATABASE_URL` no serviço `formacao-python-api` (secret).
+4. Confirme as URLs de `CORS_ORIGINS`, `ALLOWED_HOSTS` e `VITE_API_URL` no `render.yaml`. Se os nomes dos serviços forem diferentes, ajuste esses valores.
+5. Faça o deploy. O container executa `alembic upgrade head` antes de iniciar o Uvicorn.
+6. Verifique `/health`, o cadastro e a tabela `students` no Neon.
+
+O backend está no plano free do Render, que hiberna após inatividade. O frontend aguarda até 45s no cadastro (`VITE_API_TIMEOUT_MS`) e recomenda-se um monitor de uptime pingando `/health` a cada 5 minutos para reduzir cold start e manter o Neon aquecido.
+
+A API não expõe `/docs`, `/redoc` ou `/openapi.json` quando `ENV=production`.
 
 ## Licença
 
@@ -86,7 +107,7 @@ Este projeto é distribuído sob a **licença MIT** — veja o arquivo [LICENSE]
    - `fix/descricao-do-ajuste` — correção de bug
    - `docs/o-que-mudou` — documentação
 3. Commite em passos pequenos e abra um **Pull Request para a `main`**.
-4. Antes de abrir o PR, garanta verde: `npm run build && npm run lint`.
+4. Antes de abrir o PR, garanta verde: `npm run build && npm run lint` e, no backend, `ruff check app tests && pytest`.
 5. Sem merge direto na `main` — toda mudança entra via PR revisado.
 
 ### Padrão de commits (Conventional Commits)

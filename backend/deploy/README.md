@@ -1,8 +1,10 @@
 # Deploy seguro (exemplo)
 
-Este diretório contém exemplos de borda. O backend em si já aplica CORS restrito,
-TrustedHost, limite de corpo, rate limit, headers de segurança e documentação
-desativada em produção.
+Este diretório contém exemplos de borda para VPS/proxy próprio. No Render, o
+serviço Docker escuta em `0.0.0.0:$PORT` atrás do proxy da plataforma e usa o
+`render.yaml` da raiz. O backend em si já aplica CORS restrito, TrustedHost,
+limite de corpo, rate limit, headers de segurança e documentação desativada em
+produção.
 
 ## Regras de exposição
 
@@ -29,8 +31,8 @@ limit distribuído do Redis no backend.
 ENV=production
 DATABASE_URL=postgresql+psycopg://usuario:senha@db-privado:5432/landing_page
 AUTO_CREATE_TABLES=false
-CORS_ORIGINS=https://felipesaraiva113-tva.github.io
-ALLOWED_HOSTS=api.example.com
+CORS_ORIGINS=https://formacao-python-web.onrender.com
+ALLOWED_HOSTS=formacao-python-api.onrender.com,*.onrender.com
 RATE_LIMIT_STORAGE_URL=redis://:senha@redis-privado:6379/0
 RATE_LIMIT_FAIL_OPEN=false
 FORWARDED_ALLOW_IPS=127.0.0.1
