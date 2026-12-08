@@ -2,16 +2,20 @@
 
 ## Project
 
-React 19 + Vite 8 landing page (JavaScript/JSX, no TypeScript). Tailwind CSS v4 + Oxlint. Structure: data/, hooks/, components/ui/, components/forms/, components/sections/, components/layout/. Landing page "Formação Python: Primeiros Passos".
+React 19 + Vite 8 landing page (JavaScript/JSX, no TypeScript) + FastAPI/SQLAlchemy backend. Tailwind CSS v4 + Oxlint. Frontend structure: data/, hooks/, components/ui/, components/forms/, components/sections/, components/layout/. Backend structure: backend/app/, backend/tests/, backend/alembic/. Landing page "Formação Python: Primeiros Passos".
 
 ## Commands
 
-- `npm run dev` — Vite dev server with HMR
+- `npm run dev` — Vite dev server with HMR (proxy `/api` → `127.0.0.1:8000`)
 - `npm run build` — production build (Tailwind compiled)
 - `npm run lint` — run Oxlint
 - `npm run preview` — preview production build
+- `cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000` — FastAPI
+- `cd backend && .venv/bin/alembic upgrade head` — apply migrations
+- `cd backend && .venv/bin/pytest` — backend test suite
+- `cd backend && .venv/bin/ruff check app tests` — backend lint
 
-No test suite exists.
+Frontend has no test suite; backend tests live in `backend/tests/`.
 
 ## Structure
 
@@ -25,8 +29,11 @@ No test suite exists.
 - `src/components/ui/` → `Button.jsx`, `SectionHeading.jsx`, `Logo.jsx`, `StarRating.jsx`
 - `src/components/forms/` → `LeadForm.jsx` (props opcionais `submitLabel`/`nameLabel`/`emailLabel` com defaults; usa useLeadForm)
 - `src/components/sections/` → `Hero.jsx`, `Highlights.jsx` (faixa sem heading), `Features.jsx`, `HowItWorks.jsx`, `Testimonials.jsx`, `Faq.jsx` (sanfona com `useState` local), `FinalCTA.jsx` (fundo em 3 camadas: imagem + overlay ouro + conteúdo)
-- `src/components/layout/` → `Header.jsx` (`justify-center md:justify-between`, CTA "Quero começar" → #checkout), `Footer.jsx` (3 colunas, CNPJ/e-mail/Termos/Privacidade, sociais)
-- `public/` → só contém `1358310.png` (fundo do FinalCTA); `favicon.svg`/`icons.svg` não existem — `/favicon.svg` referenciado no `index.html` retorna 404
+- `src/components/layout/` → `Header.jsx` (nav de âncoras + menu mobile, CTA → #lead-form), `Footer.jsx` (marca/sociais, institucional, contato, legal)
+- `public/` → imagens do site (fundo `1358310.png`, logos Python e redes sociais)
+- `backend/app/` → `main.py` (CORS, TrustedHost, docs off em produção, middlewares), `config.py`, `database.py`, `models.py`, `schemas.py`, `security.py` (SlowAPI + rate limit por e-mail), `api/students.py`
+- `backend/tests/` → testes de cadastro, concorrência, validação, SQL injection, rate limit e headers
+- `backend/alembic/` → migration inicial da tabela `students`
 
 ## Gotchas
 
@@ -43,3 +50,8 @@ No test suite exists.
 - Overlay dourado do `FinalCTA`: opacidade ajustável nos sufixos (`from-gold-300/80 ...`); menor = mais imagem visível, maior = mais contraste do texto navy.
 - O `Footer` tem 3 colunas: institucional, informações (CNPJ/e-mail) + links, e sociais (YouTube/Instagram/LinkedIn SVG).
 - Build + lint devem ser sempre verificados na ordem: `npm run build && npm run lint`.
+- Backend usa `.env` (não versionado). Copie de `backend/.env.example`; SQLite é o padrão local e PostgreSQL em produção via `DATABASE_URL`.
+- Rate limit: IP via SlowAPI + e-mail via hash HMAC. Dev usa `memory://`; produção exige Redis (`RATE_LIMIT_STORAGE_URL`).
+- `/api/students` é o único endpoint público de escrita; não crie rotas de listagem/admin. Docs são desativadas com `ENV=production`.
+- Queries sempre via SQLAlchemy ORM/bind params; nunca concatenar entrada em SQL.
+- Em produção, `VITE_API_URL` precisa apontar para o backend e `CORS_ORIGINS` deve incluir a origem do frontend.

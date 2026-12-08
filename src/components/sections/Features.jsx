@@ -1,34 +1,59 @@
+import { Container } from '@/components/ui/Container'
+import { Section } from '@/components/ui/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import {
+  AwardIcon,
+  CheckCircleIcon,
+  CodeIcon,
+  LifeBuoyIcon,
+  SparkIcon,
+  TerminalIcon,
+} from '@/components/ui/icons'
 import { features } from '@/data/features'
+
+const icons = {
+  1: SparkIcon,
+  2: TerminalIcon,
+  3: CheckCircleIcon,
+  4: CodeIcon,
+  5: LifeBuoyIcon,
+  6: AwardIcon,
+}
 
 export const Features = () => {
   return (
-    <section id="beneficios" className="mx-3">
-      <SectionHeading
-        eyebrow="O que você vai dominar"
-        title="Feito para quem parte do absoluto zero"
-        subtitle="6 pilares essenciais para o seu crescimento"
-      />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {features.map((feature) => (
-          <div
-            key={feature.id}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] hover:border-gold-400/60 p-1 group"
-          >
-            <div className="flex items-center gap-3 mb-3">
-              <svg
-                className="w-5 h-5 text-gold-400 group-hover:text-gold-300 transition-colors"
-                viewBox="0 0 24 24"
-                fill="currentColor"
+    <Section id="beneficios" className="border-t border-white/10">
+      <Container>
+        <SectionHeading
+          eyebrow="O que você vai dominar"
+          eyebrowIcon={<SparkIcon className="h-4 w-4" />}
+          title="Feito para quem parte do absoluto zero"
+          subtitle="6 pilares essenciais para o seu crescimento"
+        />
+
+        <div className="grid gap-x-12 sm:grid-cols-2">
+          {features.map((feature) => {
+            const Icon = icons[feature.id] ?? SparkIcon
+
+            return (
+              <article
+                key={feature.id}
+                className="group flex gap-4 border-t border-white/10 py-6 md:gap-5"
               >
-                <path d="M12 2l-1.41 1.41L16.17 11H8v3.83l1.56 1.56L12 21.27l-5.21 2.16L4.97 13 12 3.91l7.08 2.93 1.46-1.46L12 2z" />
-              </svg>
-            </div>
-            <h3 className="text-gold-400 font-medium mb-2">{feature.title}</h3>
-            <p className="text-slate-300 text-sm leading-relaxed">{feature.description}</p>
-          </div>
-        ))}
-      </div>
-    </section>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-400/20 text-gold-300 transition-colors duration-200 group-hover:border-gold-400/50 group-hover:bg-gold-400/10">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-white">{feature.title}</h3>
+                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-400">
+                    {feature.description}
+                  </p>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </Container>
+    </Section>
   )
 }

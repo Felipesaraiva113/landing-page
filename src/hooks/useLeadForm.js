@@ -1,58 +1,120 @@
-import { useState } from "react"
+import { useState } from 'react'
 
+const API_BASE = import.meta.env.VITE_API_URL ?? ''
+const REQUEST_TIMEOUT_MS = 10000
+
+const nameError = (value) =>
+  value.trim().length < 2 ? 'Nome deve ter pelo menos 2 caracteres' : ''
+
+const emailError = (value) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? '' : 'E-mail inválido'
 
 export const useLeadForm = () => {
-  const [fields, setFields] = useState({ nome: "", email: "" })
-  const [errors, setErrors] = useState({ nome: "", email: "" })
-  const [status, setStatus] = useState("idle")
-
+  const [fields, setFields] = useState({ nome: '', email: '' })
+  const [errors, setErrors] = useState({ nome: '', email: '' })
+  const [status, setStatus] = useState('idle')
+  const [errorMessage, setErrorMessage] = useState('')
 
   const validate = (name, valueOverride) => {
-    if (name === "nome") {
+    if (status === 'error') {
+      setStatus('idle')
+      setErrorMessage('')
+    }
+
+    if (name === 'nome') {
       const value = valueOverride !== undefined ? valueOverride : fields.nome
-      if (value.trim().length < 2) {
-        setErrors((prev) => ({ ...prev, nome: "Nome deve ter pelo menos 2 caracteres" }))
-        return "Nome deve ter pelo menos 2 caracteres"
-      }
-      setErrors((prev) => ({ ...prev, nome: "" }))
-      return ""
+      const message = nameError(value)
+      setErrors((prev) => ({ ...prev, nome: message }))
+      return message
     }
-    if (name === "email") {
+
+    if (name === 'email') {
       const value = valueOverride !== undefined ? valueOverride : fields.email
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(value.trim())) {
-        setErrors((prev) => ({ ...prev, email: "E-mail inválido" }))
-        return "E-mail inválido"
-      }
-      setErrors((prev) => ({ ...prev, email: "" }))
-      return ""
+      const message = emailError(value)
+      setErrors((prev) => ({ ...prev, email: message }))
+      return message
     }
-    return ""
+
+    return ''
   }
 
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (status === 'submitting' || status === 'success') return
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (status === "submitting" || status === "success") return
-    const nomeError = fields.nome.trim().length < 2 ? "Nome deve ter pelo menos 2 caracteres" : ""
-    const emailError = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim()) ? "" : "E-mail inválido"
-    setErrors({ nome: nomeError, email: emailError })
-    if (nomeError || emailError) return
-    setStatus("submitting")
-    setTimeout(() => {
-      setStatus("success")
-      setFields({ nome: "", email: "" })
-      setTimeout(() => {
-        setStatus("idle")
-      }, 1000)
-    }, 800)
+    const nextNameError = nameError(fields.nome)
+    const nextEmailError = emailError(fields.email)
+    setErrors({ nome: nextNameError, email: nextEmailError })
+
+    if (nextNameError || nextEmailError) return
+
+    setStatus('submitting')
+    setErrorMessage('')
+
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
+    try {
+      const response = await fetch(`${API_BASE}/api/students`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: fields.nome.trim(),
+          email: fields.email.trim(),
+        }),
+        signal: controller.signal,
+      })
+
+      if (response.status === 201) {
+        setStatus('success')
+        setFields({ nome: '', email: '' })
+        setTimeout(() => setStatus('idle'), 4000)
+        return
+      }
+
+      if (response.status === 409) {
+        setStatus('error')
+        setErrorMessage('Este e-mail já está cadastrado.')
+        return
+      }
+
+      if (response.status === 429) {
+        setStatus('error')
+        setErrorMessage('Muitas tentativas. Aguarde um instante e tente novamente.')
+        return
+      }
+
+      if (response.status === 503) {
+        setStatus('error')
+        setErrorMessage('Serviço temporariamente indisponível. Tente novamente.')
+        return
+      }
+
+      if (response.status === 422) {
+        setStatus('error')
+        setErrorMessage('Verifique os dados informados.')
+        return
+      }
+
+      setStatus('error')
+      setErrorMessage('Não foi possível concluir o cadastro. Tente novamente.')
+    } catch (error) {
+      setStatus('error')
+      setErrorMessage(
+        error.name === 'AbortError'
+          ? 'O envio demorou demais. Tente novamente.'
+          : 'Não foi possível conectar ao servidor. Tente novamente.',
+      )
+    } finally {
+      clearTimeout(timeout)
+    }
   }
-
 
   return {
     fields,
     errors,
     status,
+    errorMessage,
     handleSubmit,
     validate,
     setFields,

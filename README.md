@@ -54,6 +54,24 @@ npm run preview
 
 Após `npm run dev`, acesse `http://localhost:5173` no navegador. Cada push na branch `main` dispara o deploy automático para o GitHub Pages pelo workflow em `.github/workflows/deploy.yml`.
 
+## Backend
+
+A API de cadastro fica em `backend/` e usa FastAPI + SQLAlchemy (SQLite no desenvolvimento, PostgreSQL em produção).
+
+```bash
+cd backend
+python3 -m venv .venv          # ou: uv venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+alembic upgrade head
+uvicorn app.main:app --reload --port 8000
+```
+
+O frontend usa o proxy do Vite (`/api` → `http://127.0.0.1:8000`) em desenvolvimento. Em produção, defina `VITE_API_URL` com a origem do backend (secret no GitHub Actions) e inclua a origem do Pages em `CORS_ORIGINS`.
+
+Segurança, endpoint e testes estão documentados em [`backend/README.md`](./backend/README.md).
+
 ## Licença
 
 Este projeto é distribuído sob a **licença MIT** — veja o arquivo [LICENSE](./LICENSE) para detalhes. Em resumo: uso comercial, educacional e modificação são permitidos, desde que o aviso de copyright seja mantido.

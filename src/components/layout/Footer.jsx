@@ -1,74 +1,89 @@
 import { Logo } from '@/components/ui/Logo'
+import { Container } from '@/components/ui/Container'
+import { content } from '@/data/content'
+
+const socials = [
+  { name: 'YouTube', src: 'Youtube_logo.png' },
+  { name: 'Instagram', src: 'Instagram_icon.png' },
+  { name: 'LinkedIn', src: 'linkedin_logo.png' },
+]
 
 export const Footer = () => {
   return (
-    <footer className="bg-navy-950 text-slate-300 border-t border-white/10 mb-1">
-      <div className="max-w-6xl mx-auto px-6 py-8 md:grid md:grid-cols-3 gap-8">
-        <div>
-          <Logo className="mb-4" />
-          <p className="text-slate-400 text-sm " style={{ marginTop: '16px' }}>
-            Formação premium de Python para absolutos iniciantes.
-          </p>
-        </div>
-        <div>
-          <p>
-            <p className="text-slate-400 text-sm font-medium mb-2">CNPJ</p>
-            <p className="text-slate-300 text-sm">00.000.000/0001-00</p>
-          </p>
-          <p style={{marginTop: '16px'}}>
-            <p className="text-slate-400 text-sm font-medium mb-2">E-mail</p>
-            <p className="text-slate-300 text-sm">suporte@pythonprimeirospassos.com.br</p>
-          </p>
-          <div className="mt-4 space-y-4">
-            <div>
-              <a href="#" className="text-slate-400 hover:text-gold-400 transition-colors active:text-cyan-500"
-                aria-label="Termos de Uso"
-              >Termos de Uso</a>
-            </div>
-            <div>
-              <a href="#" className="text-slate-400 hover:text-gold-400 transition-colors active:text-cyan-500"
-                aria-label="Política de Privacidade"
-              >Política de Privacidade</a>
+    <footer className="border-t border-white/10 bg-navy-950">
+      <Container className="py-12 md:py-16">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Logo size="sm" />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
+              Formação premium de Python para absolutos iniciantes.
+            </p>
+            <div className="mt-5 flex items-center gap-3">
+              {socials.map((social) => (
+                <a
+                  key={social.name}
+                  href="#"
+                  aria-label={social.name}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 transition-colors hover:border-gold-400/40 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+                >
+                  <img
+                    src={`${import.meta.env.BASE_URL}${social.src}`}
+                    alt={`Logo ${social.name}`}
+                    width="18"
+                    height="18"
+                    className="h-[18px] w-[18px] object-contain"
+                  />
+                </a>
+              ))}
             </div>
           </div>
-        </div>
-        <div>
-          <p className="text-slate-400 text-sm font-medium mb-2">Redes Sociais</p>
-          <div className="flex items-center gap-3">
+
+          <div>
+            <p className="text-sm font-medium text-slate-300">Institucional</p>
+            <p className="mt-4 text-xs text-slate-500">CNPJ</p>
+            <p className="mt-1 text-sm text-slate-300">{content.support.cnpj}</p>
+          </div>
+
+          <div>
+            <p className="text-sm font-medium text-slate-300">Contato</p>
+            <p className="mt-4 text-xs text-slate-500">E-mail</p>
             <a
-              href="#"
-              className="inline-block transition hover:scale-110 hover:opacity-80 active:scale-95 active:opacity-60"
-              aria-label="YouTube"
+              href={`mailto:${content.support.email}`}
+              className="mt-1 inline-block text-sm text-slate-300 transition-colors hover:text-gold-300"
             >
-              <img src={`${import.meta.env.BASE_URL}Youtube_logo.png`} alt="YouTube" width="20" height="20" />
-            </a>
-            <a
-              href="#"
-              className="inline-block transition hover:scale-110 hover:opacity-80 active:scale-95 active:opacity-60"
-              aria-label="Instagram"
-            >
-              <img src={`${import.meta.env.BASE_URL}Instagram_icon.png`} alt="Instagram" width="20" height="20" />
-            </a>
-            <a
-              href="#"
-              className="inline-block transition hover:scale-110 hover:opacity-80 active:scale-95 active:opacity-60"
-              aria-label="LinkedIn"
-            >
-              <span
-                aria-hidden="true"
-                className="block h-5 w-5 bg-[#0073AF] [mask-size:contain] [mask-repeat:no-repeat] [mask-position:center]"
-                style={{
-                  maskImage: `url(${import.meta.env.BASE_URL}linkedin_logo.png)`,
-                  WebkitMaskImage: `url(${import.meta.env.BASE_URL}linkedin_logo.png)`,
-                }}
-              />
+              {content.support.email}
             </a>
           </div>
+
+          <div>
+            <p className="text-sm font-medium text-slate-300">Legal</p>
+            <ul className="mt-4 space-y-2">
+              <li>
+                <a
+                  href="#"
+                  aria-label="Termos de Uso"
+                  className="text-sm text-slate-400 transition-colors hover:text-gold-300"
+                >
+                  Termos de Uso
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  aria-label="Política de Privacidade"
+                  className="text-sm text-slate-400 transition-colors hover:text-gold-300"
+                >
+                  Política de Privacidade
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <div className="border-t border-white/10 pt-8 text-center text-slate-400 text-sm">
-        © 2026 Python: Primeiros Passos. Todos os direitos reservados.
-      </div>
+
+        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-slate-500">
+          © 2026 Python: Primeiros Passos. Todos os direitos reservados.
+        </div>
+      </Container>
     </footer>
   )
 }

@@ -1,29 +1,36 @@
 import { cn } from '@/lib/utils'
 
 export const Button = ({
-  variant = "gold-primary",
-  size = "md",
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
   children,
-  className = "",
+  className = '',
   ...props
 }) => {
   const variants = {
-    "gold-primary": "bg-gold-400 text-navy-950 hover:bg-gold-300",
-    "outline-gold": "border border-gold-400 text-gold-400 hover:bg-gold-50/10",
-    "navy-on-gold": "bg-navy-950 text-gold-400 hover:bg-navy-900",
-    ghost: "bg-transparent hover:bg-navy-950/20 text-white",
+    primary: 'bg-gold-400 text-navy-950 hover:bg-gold-300',
+    secondary: 'border border-white/20 text-white hover:border-gold-400/60 hover:text-gold-300',
+    outline: 'border border-gold-400/40 text-gold-300 hover:border-gold-300 hover:bg-gold-400/10',
+    ghost: 'text-slate-300 hover:text-white',
+    'gold-primary': 'bg-gold-400 text-navy-950 hover:bg-gold-300',
+    'outline-gold': 'border border-gold-400/40 text-gold-300 hover:border-gold-300 hover:bg-gold-400/10',
+    'navy-on-gold': 'bg-navy-950 text-gold-300 hover:bg-navy-900',
   }
 
   const sizes = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-4 py-2 text-base",
-    lg: "px-6 py-3 text-lg",
+    sm: 'px-4 py-2 text-sm',
+    md: 'px-5 py-2.5 text-sm',
+    lg: 'px-7 py-3.5 text-base',
   }
 
   return (
     <button
+      type={type}
       className={cn(
-        "inline-flex items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2",
+        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-200',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950',
+        'disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         sizes[size],
         className,
