@@ -137,7 +137,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def health() -> dict[str, str]:
         async with SessionLocal() as session:
             await session.execute(text("SELECT 1"))
-        return {"status": "ok"}
+        return {
+            "status": "ok",
+            "dispatch": "enabled" if current.github_dispatch_enabled else "disabled",
+        }
 
     return app
 

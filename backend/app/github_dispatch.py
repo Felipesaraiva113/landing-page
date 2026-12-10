@@ -20,7 +20,9 @@ async def dispatch_welcome(
 ) -> bool:
     current = settings or get_settings()
     if not current.github_dispatch_enabled:
-        logger.info("github_dispatch_skipped", extra={"reason": "not_configured"})
+        logger.info(
+            "github_dispatch_skipped student_id=%s reason=not_configured", student_id
+        )
         return False
 
     url = (
@@ -47,15 +49,17 @@ async def dispatch_welcome(
         ) as client:
             response = await client.post(url, json=payload, headers=headers)
     except httpx.HTTPError:
-        logger.exception("github_dispatch_error", extra={"student_id": student_id})
+        logger.exception("github_dispatch_error student_id=%s", student_id)
         return False
 
     if response.status_code not in (200, 201, 204):
         logger.warning(
-            "github_dispatch_failed",
-            extra={"student_id": student_id, "status": response.status_code},
+            "github_dispatch_failed student_id=%s status=%s body=%s",
+            student_id,
+            response.status_code,
+            response.text[:200],
         )
         return False
 
-    logger.info("github_dispatch_ok", extra={"student_id": student_id})
+    logger.info("github_dispatch_ok student_id=%s", student_id)
     return True
