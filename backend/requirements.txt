@@ -7,5 +7,6 @@ pydantic[email]==2.14.4
 pydantic-settings==2.16.4
 alembic==1.20.1
 slowapi==0.1.10
+httpx==0.29.0
 redis==8.2.0
 python-dotenv==1.2.4
