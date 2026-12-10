@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     email_hash_pepper: str = "dev-only-change-me"
     request_max_bytes: int = 16 * 1024
 
+    github_dispatch_token: str = ""
+    github_dispatch_repo: str = ""
+    github_dispatch_url: str = "https://api.github.com"
+    github_dispatch_timeout: float = 10.0
+
     db_pool_size: int = 10
     db_max_overflow: int = 20
     db_pool_timeout: int = 30
@@ -55,6 +60,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env.strip().lower() == "production"
+
+    @property
+    def github_dispatch_enabled(self) -> bool:
+        return bool(self.github_dispatch_token.strip() and self.github_dispatch_repo.strip())
 
     @property
     def cors_origins_list(self) -> list[str]:

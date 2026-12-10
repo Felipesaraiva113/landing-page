@@ -49,6 +49,12 @@ services:
         value: "5"
       - key: DB_POOL_RECYCLE
         value: "300"
+      - key: GITHUB_DISPATCH_TOKEN
+        sync: false
+      - key: GITHUB_DISPATCH_REPO
+        value: Felipesaraiva113/send-e-mails
+      - key: GITHUB_DISPATCH_URL
+        value: https://api.github.com
 
   - type: web
     name: formacao-python-web
